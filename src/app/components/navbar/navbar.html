@@ -1,8 +1,12 @@
 <nav class="navbar">
-  @for (item of items; track item) {
-    <!-- Class binding : [class.active] -->
-    <button type="button" [class.active]="item === active" (click)="select(item)">
-      {{ item }}
-    </button>
+  @for (item of items; track item.path) {
+    <a
+      [routerLink]="item.path"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+    >
+      {{ item.label }}
+    </a>
   }
 </nav>

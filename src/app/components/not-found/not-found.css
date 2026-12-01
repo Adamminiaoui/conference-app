@@ -1,0 +1,22 @@
+.error {
+  border-left-color: #c62828;
+}
+
+.error .icon {
+  background: #feecec;
+}
+
+a {
+  display: inline-block;
+  margin-top: 8px;
+  border-radius: 8px;
+  background: #1b3a6b;
+  color: #fff;
+  padding: 10px 16px;
+  text-decoration: none;
+}
+
+a:focus-visible {
+  outline: 3px solid #2f6db3;
+  outline-offset: 3px;
+}

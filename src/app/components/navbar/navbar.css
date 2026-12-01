@@ -6,7 +6,8 @@
   padding: 16px;
   background: #fff;
 }
-button {
+a {
+  display: inline-block;
   border: none;
   background: transparent;
   color: #1b3a6b;
@@ -15,11 +16,16 @@ button {
   padding: 10px 20px;
   border-radius: 8px;
   cursor: pointer;
+  text-decoration: none;
 }
-button:hover {
+a:hover {
   background: #e8f0fb;
 }
-button.active {
+a.active {
   background: #2563eb;
   color: #fff;
+}
+a:focus-visible {
+  outline: 3px solid #2f6db3;
+  outline-offset: 2px;
 }

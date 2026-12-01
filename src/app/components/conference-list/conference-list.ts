@@ -1,81 +1,48 @@
-import { Component } from '@angular/core';
-import { DatePipe, NgClass, UpperCasePipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
+import { DatePipe, UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Conference } from '../../models/conference';
 import { Highlight } from '../../directives/highlight';
+import { ConferenceDetails } from '../conference-details/conference-details';
+import { ConferenceService } from '../../services/conference.service';
 
 @Component({
   selector: 'app-conference-list',
-  imports: [FormsModule, NgClass, UpperCasePipe, DatePipe, Highlight],
+  imports: [FormsModule, UpperCasePipe, DatePipe, Highlight, ConferenceDetails],
   templateUrl: './conference-list.html',
   styleUrls: ['../section.css', './conference-list.css'],
 })
 export class ConferenceList {
-  // Two-way binding avec le champ de recherche : [(ngModel)]="searchTitle"
-  searchTitle = '';
+  private readonly conferenceService = inject(ConferenceService);
 
-  // Conférence sélectionnée (clic sur la carte -> affichage des détails)
-  selectedId: number | null = null;
+  readonly conferences = this.conferenceService.conferences;
+  readonly searchTitle = signal('');
+  readonly selectedId = signal<number | null>(null);
 
-  conferences: Conference[] = [
-    {
-      id: 1,
-      title: 'Angular 21 Conference',
-      description: 'Les nouveautés d’Angular 21 : zoneless, signals et contrôle de flux natif.',
-      date: new Date(2027, 10, 15),
-      place: 'Tunis',
-      maxParticipants: 100,
-      nbParticipants: 75,
-    },
-    {
-      id: 2,
-      title: 'Signals Workshop',
-      description: 'Atelier pratique sur signal(), computed() et effect().',
-      date: new Date(2027, 10, 30),
-      place: 'Ariana',
-      maxParticipants: 30,
-      nbParticipants: 24,
-    },
-    {
-      id: 3,
-      title: 'Web Conference',
-      description: 'Tendances du développement web moderne.',
-      date: new Date(2027, 10, 20),
-      place: 'Sousse',
-      maxParticipants: 50,
-      nbParticipants: 50,
-    },
-  ];
+  readonly filteredConferences = computed(() => {
+    const term = this.searchTitle().trim().toLowerCase();
+    return this.conferences().filter((c) => c.title.toLowerCase().includes(term));
+  });
 
-  /** Liste filtrée selon une partie ou la totalité du titre saisi. */
-  get filteredConferences(): Conference[] {
-    const term = this.searchTitle.trim().toLowerCase();
-    return this.conferences.filter((c) => c.title.toLowerCase().includes(term));
-  }
+  readonly selectedConference = computed(
+    () => this.conferences().find((c) => c.id === this.selectedId()) ?? null,
+  );
 
   placesRestantes(c: Conference): number {
     return c.maxParticipants - c.nbParticipants;
   }
 
-  /** Classe CSS du bouton : vert (disponible), orange (< 10 places), rouge (complet). */
-  buttonClass(c: Conference) {
-    const remaining = this.placesRestantes(c);
-    return {
-      'btn-green': remaining >= 10,
-      'btn-orange': remaining > 0 && remaining < 10,
-      'btn-red': remaining <= 0,
-    };
-  }
-
-  /** Clic sur « S'inscrire » : +1 participant à chaque clic (tant qu'il reste des places). */
-  inscrire(c: Conference, event: Event) {
-    event.stopPropagation(); // ne pas déclencher le clic de la carte
-    if (this.placesRestantes(c) > 0) {
-      c.nbParticipants++;
+  inscrire(c: Conference) {
+    if (this.conferenceService.register(c.id)) {
+      this.selectedId.set(null);
     }
   }
 
-  toggleDetails(c: Conference) {
-    this.selectedId = this.selectedId === c.id ? null : c.id;
+  showDetails(c: Conference) {
+    this.selectedId.set(c.id);
+  }
+
+  clearSelection() {
+    this.selectedId.set(null);
   }
 }

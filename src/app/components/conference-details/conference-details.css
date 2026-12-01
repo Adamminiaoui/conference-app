@@ -1,0 +1,68 @@
+:host {
+  display: block;
+}
+
+.details-section {
+  border-left-color: #7c3aed;
+}
+
+.details-section .icon {
+  background: #f0e9ff;
+}
+
+.selection-note {
+  display: inline-block;
+  background: #eef4fb;
+  color: #1b3a6b;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+p {
+  color: #374151;
+}
+
+.placeholder {
+  color: #6b7280;
+  font-style: italic;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.btn {
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 700;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+}
+
+.btn-green { background: #15803d; }
+.btn-orange { background: #d97706; }
+.btn-red { background: #c62828; }
+
+.back {
+  border: 0;
+  background: transparent;
+  color: #1b3a6b;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.btn:focus-visible,
+.back:focus-visible {
+  outline: 3px solid #2f6db3;
+  outline-offset: 3px;
+}
