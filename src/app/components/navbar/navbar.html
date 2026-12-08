@@ -3,7 +3,7 @@
     <a
       [routerLink]="item.path"
       routerLinkActive="active"
-      [routerLinkActiveOptions]="{ exact: true }"
+      [routerLinkActiveOptions]="{ exact: item.path !== '/admin' }"
       ariaCurrentWhenActive="page"
     >
       {{ item.label }}

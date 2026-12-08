@@ -36,21 +36,26 @@ p {
 }
 
 .btn {
+  display: inline-block;
   border: 0;
   border-radius: 8px;
   color: #fff;
   font-weight: 700;
   padding: 12px 20px;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .btn:disabled {
   cursor: not-allowed;
 }
 
-.btn-green { background: #15803d; }
-.btn-orange { background: #d97706; }
-.btn-red { background: #c62828; }
+.btn-blue {
+  background: #2f6db3;
+}
+.btn-red {
+  background: #c62828;
+}
 
 .back {
   border: 0;

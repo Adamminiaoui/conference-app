@@ -42,8 +42,6 @@
   </div>
 </section>
 
-<app-conference-details
-  [conference]="selectedConference()"
-  (register)="inscrire($event)"
-  (close)="clearSelection()"
-/>
+<app-conference-details [conference]="selectedConference()" (close)="clearSelection()" />
+
+<router-outlet />

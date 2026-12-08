@@ -1,0 +1,15 @@
+.admin-action {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.admin-action:focus-visible {
+  outline: 3px solid #2f6db3;
+  outline-offset: 3px;
+}

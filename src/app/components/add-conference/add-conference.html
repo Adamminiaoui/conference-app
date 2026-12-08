@@ -1,0 +1,91 @@
+<div class="add-conference">
+  <h3>Ajouter une conférence</h3>
+
+  @if (savedTitle()) {
+    <p class="success" role="status">
+      La conférence « {{ savedTitle() }} » a été ajoutée.
+      <a routerLink="/conferences">Voir les conférences</a>
+    </p>
+  }
+
+  <form [formGroup]="addForm" (ngSubmit)="addConference()">
+    <div class="field">
+      <label for="conference-id">Identifiant</label>
+      <input id="conference-id" type="number" formControlName="id" />
+      @if (addForm.controls.id.invalid && (addForm.controls.id.touched || submitted())) {
+        <small class="error">
+          @if (addForm.controls.id.hasError('duplicate')) {
+            Cet identifiant existe déjà.
+          } @else {
+            L'identifiant est obligatoire.
+          }
+        </small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="conference-title">Titre</label>
+      <input id="conference-title" type="text" formControlName="title" />
+      @if (addForm.controls.title.invalid && (addForm.controls.title.touched || submitted())) {
+        <small class="error">
+          @if (addForm.controls.title.hasError('required')) {
+            Le titre est obligatoire.
+          } @else {
+            Le titre doit contenir au moins 3 caractères.
+          }
+        </small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="conference-description">Description</label>
+      <textarea id="conference-description" rows="4" formControlName="description"></textarea>
+      @if (
+        addForm.controls.description.invalid &&
+        (addForm.controls.description.touched || submitted())
+      ) {
+        <small class="error">
+          @if (addForm.controls.description.hasError('required')) {
+            La description est obligatoire.
+          } @else {
+            La description ne doit pas dépasser 100 caractères.
+          }
+        </small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="conference-date">Date</label>
+      <input id="conference-date" type="date" formControlName="date" />
+      @if (addForm.controls.date.invalid && (addForm.controls.date.touched || submitted())) {
+        <small class="error">La date est obligatoire.</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="conference-place">Lieu</label>
+      <input id="conference-place" type="text" formControlName="place" />
+      @if (addForm.controls.place.invalid && (addForm.controls.place.touched || submitted())) {
+        <small class="error">Le lieu est obligatoire.</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="conference-capacity">Nombre maximal de participants</label>
+      <input id="conference-capacity" type="number" formControlName="maxParticipants" />
+      @if (
+        addForm.controls.maxParticipants.invalid &&
+        (addForm.controls.maxParticipants.touched || submitted())
+      ) {
+        <small class="error">Le nombre maximal de participants est obligatoire.</small>
+      }
+    </div>
+
+    <div class="field">
+      <label for="conference-participants">Participants inscrits</label>
+      <input id="conference-participants" type="number" formControlName="nbParticipants" readonly />
+    </div>
+
+    <button type="submit">Ajouter la conférence</button>
+  </form>
+</div>

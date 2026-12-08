@@ -11,15 +11,11 @@
       <p><strong>Participants :</strong> {{ c.nbParticipants }} / {{ c.maxParticipants }}</p>
       <p><strong>Places disponibles :</strong> {{ placesRestantes(c) }}</p>
       <div class="actions">
-        <button
-          type="button"
-          class="btn"
-          [ngClass]="buttonClass(c)"
-          [disabled]="placesRestantes(c) <= 0"
-          (click)="register.emit(c)"
-        >
-          S'inscrire
-        </button>
+        @if (placesRestantes(c) > 0) {
+          <a class="btn btn-blue" [routerLink]="['/conferences/inscription', c.id]"> S'inscrire </a>
+        } @else {
+          <button type="button" class="btn btn-red" disabled>S'inscrire</button>
+        }
         <button type="button" class="back" (click)="close.emit()">Retour à la liste</button>
       </div>
     } @else {

@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { DatePipe, UpperCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterOutlet } from '@angular/router';
 import { Conference } from '../../models/conference';
 import { Highlight } from '../../directives/highlight';
 import { ConferenceDetails } from '../conference-details/conference-details';
@@ -8,7 +9,7 @@ import { ConferenceService } from '../../services/conference.service';
 
 @Component({
   selector: 'app-conference-list',
-  imports: [FormsModule, UpperCasePipe, DatePipe, Highlight, ConferenceDetails],
+  imports: [FormsModule, UpperCasePipe, DatePipe, Highlight, ConferenceDetails, RouterOutlet],
   templateUrl: './conference-list.html',
   styleUrls: ['../section.css', './conference-list.css'],
 })
@@ -30,12 +31,6 @@ export class ConferenceList {
 
   placesRestantes(c: Conference): number {
     return c.maxParticipants - c.nbParticipants;
-  }
-
-  inscrire(c: Conference) {
-    if (this.conferenceService.register(c.id)) {
-      this.selectedId.set(null);
-    }
   }
 
   showDetails(c: Conference) {

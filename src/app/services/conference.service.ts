@@ -35,6 +35,15 @@ export class ConferenceService {
 
   readonly conferences = this.conferenceState.asReadonly();
 
+  addConference(conference: Conference): boolean {
+    if (this.conferenceState().some((c) => c.id === conference.id)) {
+      return false;
+    }
+
+    this.conferenceState.update((conferences) => [...conferences, conference]);
+    return true;
+  }
+
   register(id: number): boolean {
     const conference = this.conferenceState().find((c) => c.id === id);
     if (!conference || conference.nbParticipants >= conference.maxParticipants) {
@@ -42,9 +51,7 @@ export class ConferenceService {
     }
 
     this.conferenceState.update((conferences) =>
-      conferences.map((c) =>
-        c.id === id ? { ...c, nbParticipants: c.nbParticipants + 1 } : c,
-      ),
+      conferences.map((c) => (c.id === id ? { ...c, nbParticipants: c.nbParticipants + 1 } : c)),
     );
     return true;
   }

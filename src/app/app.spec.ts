@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
+import { ConferenceService } from './services/conference.service';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [provideRouter(routes)],
+      providers: [provideRouter(routes, withComponentInputBinding())],
     }).compileComponents();
   });
 
@@ -84,7 +85,9 @@ describe('App', () => {
   it('should render the conference cards in uppercase', async () => {
     const fixture = await createAppAt('/conferences');
     const compiled = fixture.nativeElement as HTMLElement;
-    const titles = Array.from(compiled.querySelectorAll('.card h3')).map((h) => h.textContent?.trim());
+    const titles = Array.from(compiled.querySelectorAll('.card h3')).map((h) =>
+      h.textContent?.trim(),
+    );
     expect(titles).toContain('ANGULAR 21 CONFERENCE');
   });
 
@@ -93,7 +96,9 @@ describe('App', () => {
     const page = fixture.nativeElement as HTMLElement;
 
     expect(page.querySelectorAll('.card').length).toBe(3);
-    expect(page.querySelector('.details-section')?.textContent).toContain('Sélectionnez une conférence');
+    expect(page.querySelector('.details-section')?.textContent).toContain(
+      'Sélectionnez une conférence',
+    );
 
     (page.querySelector('.card') as HTMLElement).click();
     fixture.detectChanges();
@@ -109,18 +114,133 @@ describe('App', () => {
     expect(page.querySelector('.details-section')?.textContent).toContain('24 / 30');
   });
 
-  it('registers through the detail component and returns to the list selection', async () => {
+  it('opens the inscription page with the selected conference id', async () => {
     const fixture = await createAppAt('/conferences');
     const page = fixture.nativeElement as HTMLElement;
+    const router = TestBed.inject(Router);
 
-    (page.querySelector('.card') as HTMLElement).click();
+    (page.querySelectorAll('.card')[1] as HTMLElement).click();
     fixture.detectChanges();
 
-    (page.querySelector('.details-section .btn') as HTMLButtonElement).click();
+    const link = page.querySelector('.details-section .btn') as HTMLAnchorElement;
+    expect(link.classList.contains('btn-blue')).toBe(true);
+    expect(link.getAttribute('href')).toBe('/conferences/inscription/2');
+    link.click();
+    await fixture.whenStable();
     fixture.detectChanges();
 
+    expect(router.url).toBe('/conferences/inscription/2');
     expect(page.querySelectorAll('.card').length).toBe(3);
-    expect(page.querySelector('.card')?.textContent).toContain('24');
-    expect(page.querySelector('.details-section')?.textContent).toContain('Sélectionnez une conférence');
+    expect(page.querySelector('.details-section')?.textContent).toContain('Signals Workshop');
+    const inscription = page.querySelector('app-conference-list app-inscription-conference');
+    expect(inscription).not.toBeNull();
+    expect(
+      (page.querySelector('.details-section') as HTMLElement).compareDocumentPosition(
+        inscription as HTMLElement,
+      ),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(inscription?.textContent).toContain('Identifiant de la conférence : 2');
+  });
+
+  it('binds the id from a direct inscription URL', async () => {
+    const fixture = await createAppAt('/conferences/inscription/1');
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.querySelector('app-inscription-conference')?.textContent).toContain(
+      'Identifiant de la conférence : 1',
+    );
+    expect(page.querySelectorAll('.card').length).toBe(3);
+  });
+
+  it('validates and adds a conference from the lazy admin form', async () => {
+    const fixture = await createAppAt();
+    const page = fixture.nativeElement as HTMLElement;
+    const adminLink = Array.from(page.querySelectorAll('.navbar a')).find(
+      (a) => a.textContent?.trim() === 'Admin',
+    ) as HTMLAnchorElement;
+
+    expect(page.querySelector('.navbar a[href="/admin/add-conference"]')).toBeNull();
+    adminLink.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(TestBed.inject(Router).url).toBe('/admin');
+    expect(page.querySelector('app-add-conference')).toBeNull();
+    (page.querySelector('app-admin .admin-action') as HTMLAnchorElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(TestBed.inject(Router).url).toBe('/admin/add-conference');
+    expect(adminLink.getAttribute('aria-current')).toBe('page');
+    expect(page.querySelectorAll('app-admin .section').length).toBe(1);
+    const form = page.querySelector(
+      'app-admin .section .content app-add-conference form',
+    ) as HTMLFormElement;
+    expect(form).not.toBeNull();
+    expect((form.querySelector('#conference-participants') as HTMLInputElement).value).toBe('0');
+
+    const submit = () => {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      fixture.detectChanges();
+    };
+    const enter = (selector: string, value: string) => {
+      const field = form.querySelector(selector) as HTMLInputElement | HTMLTextAreaElement;
+      field.value = value;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+
+    submit();
+    expect(form.textContent).toContain('Le titre est obligatoire.');
+
+    enter('#conference-title', '   ');
+    submit();
+    expect(form.textContent).toContain('Le titre est obligatoire.');
+
+    enter('#conference-title', 'AB');
+    submit();
+    expect(form.textContent).toContain('Le titre doit contenir au moins 3 caractères.');
+
+    enter('#conference-id', '1');
+    enter('#conference-title', 'Nouvelle conférence');
+    enter('#conference-description', 'A'.repeat(101));
+    enter('#conference-date', '2028-05-20');
+    enter('#conference-place', 'Tunis');
+    enter('#conference-capacity', '12');
+    submit();
+    expect(form.textContent).toContain('La description ne doit pas dépasser 100 caractères.');
+
+    enter('#conference-description', 'Une description utile');
+    submit();
+    expect(form.textContent).toContain('Cet identifiant existe déjà.');
+
+    enter('#conference-id', '4');
+    enter('#conference-capacity', '');
+    submit();
+    expect(form.textContent).toContain('Le nombre maximal de participants est obligatoire.');
+    expect(
+      TestBed.inject(ConferenceService)
+        .conferences()
+        .some((c) => c.id === 4),
+    ).toBe(false);
+
+    enter('#conference-capacity', '12');
+    submit();
+    expect(page.querySelector('.success')?.textContent).toContain('Nouvelle conférence');
+    expect(
+      TestBed.inject(ConferenceService)
+        .conferences()
+        .find((c) => c.id === 4),
+    ).toMatchObject({
+      title: 'Nouvelle conférence',
+      maxParticipants: 12,
+      nbParticipants: 0,
+    });
+
+    (page.querySelector('.success a') as HTMLAnchorElement).click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(page.querySelector('.card')?.parentElement?.textContent).toContain(
+      'NOUVELLE CONFÉRENCE',
+    );
   });
 });
